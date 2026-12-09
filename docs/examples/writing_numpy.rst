@@ -9,7 +9,8 @@ For example, this record contains a neutral pion at rest decaying into two
 photons. Each array has one entry per particle. With ``fortran=False``,
 each row of ``parents`` gives the first and last parent indices, inclusive,
 counting from zero. The pion has no parents (``[-1, -1]``); both photons
-have the pion as their only parent (``[0, 0]``).
+have the pion as their only parent (``[0, 0]``). Pass either ``parents`` or
+``children``, not both; if both are given, ``children`` is ignored.
 
 .. code-block:: python
 
