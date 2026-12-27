@@ -114,14 +114,17 @@ def to_dot(
     d.graph_attr["size"] = size_s
 
     GeV = 1 if evt.momentum_unit == Units.GEV else 1e3
+    # tooltips show the values as stored in the event
+    momentum_unit = "GeV" if evt.momentum_unit == Units.GEV else "MeV"
+    length_unit = "mm" if evt.length_unit == Units.MM else "cm"
 
     for v in evt.vertices:
-        d.node(f"{v.id}", tooltip=f"{v.position} mm\nstatus = {v.status}")
+        d.node(f"{v.id}", tooltip=f"{v.position} {length_unit}\nstatus = {v.status}")
 
-    enmax = max(p.momentum.e / GeV for p in evt.particles)
+    enmax = max((p.momentum.e / GeV for p in evt.particles), default=0)
     for p in evt.particles:
         en = p.momentum.e / GeV
-        penwidth = str(max(0.5, 4 * en / enmax))
+        penwidth = str(max(0.5, 4 * en / enmax) if enmax > 0 else 0.5)
 
         unit = "GeV"
         if en > 1e2:
@@ -137,8 +140,8 @@ def to_dot(
         pname = prettify.get(p.pid, None)
         tooltip = [
             f"PDGID = {p.pid}",
-            f"{p.momentum} GeV",
-            f"m = {p.generated_mass:.4g} GeV",
+            f"{p.momentum} {momentum_unit}",
+            f"m = {p.generated_mass:.4g} {momentum_unit}",
             f"status = {p.status}",
         ]
 

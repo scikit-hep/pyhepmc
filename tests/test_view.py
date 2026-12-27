@@ -70,6 +70,45 @@ def test_to_dot_3(evt):
     assert d.graph_attr["size"] == "5,6"
 
 
+@pytest.mark.parametrize("momentum_unit", ("GeV", "MeV"))
+@pytest.mark.parametrize("length_unit", ("mm", "cm"))
+def test_to_dot_units(momentum_unit, length_unit):
+    ev = pyhepmc.GenEvent(
+        getattr(pyhepmc.Units, momentum_unit.upper()),
+        getattr(pyhepmc.Units, length_unit.upper()),
+    )
+    p = pyhepmc.GenParticle((0, 0, 3, 5), pid=11, status=4)
+    p.generated_mass = 4
+    q = pyhepmc.GenParticle((0, 0, 3, 5), pid=11, status=1)
+    q.generated_mass = 4
+    v = pyhepmc.GenVertex((1, 2, 3, 4))
+    v.add_particle_in(p)
+    v.add_particle_out(q)
+    ev.add_vertex(v)
+
+    d = view.to_dot(ev)
+    vertex = d.nodes[f"{v.id}"]
+    assert vertex["tooltip"].startswith(f"FourVector(1, 2, 3, 4) {length_unit}\n")
+    assert len(d.edges) == 2
+    for edge in d.edges.values():
+        assert edge["label"].endswith(f" 5 {momentum_unit}")
+        assert f"FourVector(0, 0, 3, 5) {momentum_unit}\n" in edge["tooltip"]
+        assert f"m = 4 {momentum_unit}\n" in edge["tooltip"]
+
+
+def test_to_dot_empty_event():
+    d = view.to_dot(pyhepmc.GenEvent())
+    assert not d.nodes
+    assert not d.edges
+
+
+def test_to_dot_zero_energy():
+    ev = pyhepmc.GenEvent()
+    ev.add_particle(pyhepmc.GenParticle((0, 0, 0, 0), pid=22, status=1))
+    (edge,) = view.to_dot(ev).edges.values()
+    assert edge["penwidth"] == "0.5"
+
+
 def test_Digraph_pipe(graph):
     if DOT_IS_AVAILABLE:
         with pytest.raises(ValueError):
