@@ -35,7 +35,7 @@ repos:
 
   # Ruff linter, replacement for flake8, pydocstyle, isort
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.17.6"
+    rev: "v0.17.8"
     hooks:
       - id: ruff
         args: [--fix, --show-fixes]
@@ -43,7 +43,7 @@ repos:
 
   # C++ formatting
   - repo: https://github.com/pre-commit/mirrors-clang-format
-    rev: v23.1.5
+    rev: v23.1.8
     hooks:
       - id: clang-format
 
@@ -58,7 +58,7 @@ repos:
 
   # Python type checking
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: "v2.4.1"
+    rev: "v2.5.0"
     hooks:
       - id: mypy
         # additional_dependencies: [numpy]
@@ -66,6 +66,6 @@ repos:
         pass_filenames: false
 
   - repo: https://github.com/henryiii/validate-pyproject-schema-store
-    rev: 2026.12.06
+    rev: 2026.12.27
     hooks:
       - id: validate-pyproject
