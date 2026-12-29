@@ -203,6 +203,36 @@ def test_read_empty_stream():
 
 
 @pytest.mark.parametrize("format", ("hepmc3", "hepmc2", "hepevt"))
+def test_skip_empty_records(tmp_path, evt, format):
+    path = tmp_path / "events.dat"
+    empty = hep.GenEvent(evt.run_info)
+    with hep.open(path, "w", format=format) as f:
+        f.write(evt)
+        f.write(empty)
+        f.write(empty)
+        evt.event_number = 4
+        evt.weights = [-0.25]
+        f.write(evt)
+        f.write(empty)
+
+    with hep.open(path) as f:
+        events = list(f)
+        assert f.read() is None
+
+    assert [e.event_number for e in events] == [1, 4]
+    assert hep.equal_particle_sets(events[1].particles, evt.particles)
+    if format != "hepevt":
+        assert events[1].weights == [-0.25]
+
+
+def test_read_last_particle_without_footer():
+    stream = stringstream("E 7 0 1\nU GEV MM\nP 1 0 22 1 2 2 3 0 1\n")
+    with io.ReaderAscii(stream) as reader:
+        assert reader.read().event_number == 7
+        assert reader.read() is None
+
+
+@pytest.mark.parametrize("format", ("hepmc3", "hepmc2", "hepevt"))
 def test_open_1(evt, format):
     with hep.open("test_read_write_file.dat", "w", format=format) as f:
         f.write(evt)
