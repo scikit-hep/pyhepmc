@@ -83,18 +83,18 @@ class _Iter:
 
 class ReaderMixin:
     def read(self) -> GenEvent | None:
+        """Read the next event with particles, skipping empty records."""
         assert hasattr(self, "failed")
         assert hasattr(self, "read_event")
-        if self.failed():
-            # usually this means EOF was reached previously
-            return None
-        evt = GenEvent()
-        success = self.read_event(evt)
-        # workaround for bug in HepMC3, which reports success even if
-        # the next section of the file does not contain any event data
-        if len(evt.particles) == 0:
-            success = False
-        return evt if success else None
+        # HepMC3 can report success for an empty section or at EOF.
+        # Check the stream before each read so a populated last event survives.
+        while not self.failed():
+            evt = GenEvent()
+            if not self.read_event(evt):
+                return None
+            if len(evt.particles) > 0:
+                return evt
+        return None
 
     def __iter__(self: Any) -> _Iter:
         return _Iter(self)
